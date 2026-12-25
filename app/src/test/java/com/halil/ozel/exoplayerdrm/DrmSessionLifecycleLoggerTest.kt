@@ -26,11 +26,11 @@ class DrmSessionLifecycleLoggerTest {
         val logger = DrmSessionLifecycleLogger(last::set)
 
         logger.onDrmSessionAcquired(0, null, DrmSession.STATE_OPENED)
-        assertEquals("DRM session acquired window=0 state=OPENED", last.get())
+        assertEquals("Session acquired: OPENED", last.get())
 
         logger.onDrmSessionManagerError(1, null, IllegalStateException("license HTTP 500"))
         assertEquals(
-            "DRM session manager error window=1 IllegalStateException: license HTTP 500",
+            "Error: IllegalStateException: license HTTP 500",
             last.get()
         )
     }

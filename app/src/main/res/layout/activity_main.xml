@@ -1,39 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:keepScreenOn="true"
+    android:orientation="vertical"
     tools:context=".MainActivity">
 
     <androidx.media3.ui.PlayerView
         android:id="@+id/playerView"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/controlsScroll"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
         app:show_buffering="when_playing"
-        app:show_subtitle_button="true"
-        app:use_controller="true" />
+        app:show_subtitle_button="true" />
 
     <ScrollView
-        android:id="@+id/controlsScroll"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHeight_max="280dp"
-        app:layout_constraintStart_toStartOf="parent">
+        android:id="@+id/controls"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <LinearLayout
-            android:id="@+id/controls"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/colorPrimaryDark"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/playbackState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textStyle="bold"
+                tools:text="@string/state_widevine_test"
+                android:textAppearance="?attr/textAppearanceLabelLarge" />
+
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/status_ready"
+                android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/title_stream"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
 
             <RadioGroup
                 android:id="@+id/streamGroup"
@@ -45,98 +62,84 @@
                     android:id="@+id/streamWidevineMediaItem"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/stream_widevine_media_item"
-                    android:textColor="@android:color/white" />
+                    android:text="@string/stream_widevine_media_item" />
 
                 <RadioButton
                     android:id="@+id/streamWidevineSessionManager"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/stream_widevine_session_manager"
-                    android:textColor="@android:color/white" />
-
-                <RadioButton
-                    android:id="@+id/streamCustomWidevine"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/stream_custom_widevine"
-                    android:textColor="@android:color/white" />
+                    android:text="@string/stream_widevine_session_manager" />
 
                 <RadioButton
                     android:id="@+id/streamClear"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/stream_clear_dash"
-                    android:textColor="@android:color/white" />
+                    android:text="@string/stream_clear_dash" />
+
+                <RadioButton
+                    android:id="@+id/streamCustomWidevine"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/stream_custom_widevine" />
 
                 <RadioButton
                     android:id="@+id/streamClearKey"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/stream_clearkey"
-                    android:textColor="@android:color/white" />
+                    android:text="@string/stream_clearkey" />
             </RadioGroup>
 
             <CheckBox
                 android:id="@+id/forceDefaultLicense"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/force_default_license"
-                android:textColor="@android:color/white" />
+                android:text="@string/force_default_license" />
 
             <TextView
+                android:id="@+id/forceDefaultLicenseNote"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:text="@string/force_default_license_note"
-                android:textColor="@android:color/white"
-                android:textSize="11sp" />
+                android:textAppearance="?attr/textAppearanceBodySmall" />
 
             <TextView
-                android:id="@+id/playbackState"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="8dp"
-                android:text="@string/state_widevine_test"
-                android:textColor="@color/statusWidevineTest"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingTop="4dp"
-                android:text="@string/status_ready"
-                android:textColor="@android:color/white"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/cryptoInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingTop="6dp"
-                android:textColor="@android:color/white"
-                android:textSize="11sp"
-                tools:text="Widevine … securityLevel=n/a" />
+                android:layout_marginTop="16dp"
+                android:text="@string/title_events"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
 
             <TextView
                 android:id="@+id/drmSessionLog"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="6dp"
+                android:layout_marginTop="4dp"
                 android:text="@string/drm_session_log_empty"
-                android:textColor="@android:color/white"
-                android:textSize="11sp" />
+                android:textAppearance="?attr/textAppearanceBodySmall" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/title_device"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+            <TextView
+                android:id="@+id/cryptoInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                tools:text="Widevine: securityLevel=L3"
+                android:textAppearance="?attr/textAppearanceBodySmall" />
 
             <TextView
                 android:id="@+id/playReadyNote"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="8dp"
+                android:layout_marginTop="4dp"
                 android:text="@string/playready_not_on_phone"
-                android:textColor="#BDBDBD"
-                android:textSize="11sp" />
+                android:textAppearance="?attr/textAppearanceBodySmall" />
         </LinearLayout>
     </ScrollView>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>
