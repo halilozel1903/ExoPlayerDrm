@@ -7,7 +7,9 @@
 
 Plays DASH videos protected with Widevine or ClearKey, using ExoPlayer from [Jetpack Media3](https://developer.android.com/media/media3/exoplayer/drm). The app shows what happens on the way: which license server is asked, when the keys arrive, and what went wrong when they don't.
 
-<!-- shots -->
+| A Widevine stream | DRM events and device | No license server yet |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/widevine.png" width="220" alt="A Widevine stream"> | <img src="docs/screenshots/events.png" width="220" alt="DRM events and device"> | <img src="docs/screenshots/missing.png" width="220" alt="No license server yet"> |
 
 The video is [Tears of Steel](https://mango.blender.org/), an open movie by the Blender Foundation (CC BY 3.0).
 
