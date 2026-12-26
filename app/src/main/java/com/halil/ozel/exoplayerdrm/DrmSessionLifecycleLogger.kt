@@ -23,7 +23,7 @@ class DrmSessionLifecycleLogger(
         mediaPeriodId: MediaSource.MediaPeriodId?,
         state: Int
     ) {
-        onMessage("DRM session acquired window=$windowIndex state=${DrmSessionStates.label(state)}")
+        onMessage("Session acquired: ${DrmSessionStates.label(state)}")
     }
 
     override fun onDrmKeysLoaded(
@@ -31,7 +31,7 @@ class DrmSessionLifecycleLogger(
         mediaPeriodId: MediaSource.MediaPeriodId?,
         keyRequestInfo: KeyRequestInfo
     ) {
-        onMessage("DRM keys loaded window=$windowIndex")
+        onMessage("Keys loaded")
     }
 
     override fun onDrmSessionManagerError(
@@ -40,7 +40,7 @@ class DrmSessionLifecycleLogger(
         error: Exception
     ) {
         onMessage(
-            "DRM session manager error window=$windowIndex ${error.javaClass.simpleName}: ${error.message}"
+            "Error: ${error.javaClass.simpleName}: ${error.message}"
         )
     }
 
@@ -48,21 +48,21 @@ class DrmSessionLifecycleLogger(
         windowIndex: Int,
         mediaPeriodId: MediaSource.MediaPeriodId?
     ) {
-        onMessage("DRM keys restored window=$windowIndex")
+        onMessage("Keys restored")
     }
 
     override fun onDrmKeysRemoved(
         windowIndex: Int,
         mediaPeriodId: MediaSource.MediaPeriodId?
     ) {
-        onMessage("DRM keys removed window=$windowIndex")
+        onMessage("Keys removed")
     }
 
     override fun onDrmSessionReleased(
         windowIndex: Int,
         mediaPeriodId: MediaSource.MediaPeriodId?
     ) {
-        onMessage("DRM session released window=$windowIndex")
+        onMessage("Session released")
     }
 }
 

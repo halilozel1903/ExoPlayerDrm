@@ -3,12 +3,7 @@ package com.halil.ozel.exoplayerdrm
 import android.content.Context
 import androidx.media3.common.PlaybackException
 
-/**
- * Maps Media3 [PlaybackException] `ERROR_CODE_DRM_*` values to copy the user can act on.
- *
- * These codes come from the player / CDM / license HTTP callback. This sample does not
- * invent a successful license response when acquisition fails.
- */
+/** Explains the `ERROR_CODE_DRM_*` codes of Media3 in words. */
 object DrmPlaybackErrors {
 
     private const val DRM_ERROR_CODE_MIN = 6000

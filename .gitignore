@@ -1,12 +1,13 @@
-*.iml
-.gradle
-/local.properties
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-/.idea/
+.gradle/
 .kotlin/
-/local-clearkey.json
-
+.idea/
+.externalNativeBuild/
+.cxx/
+build/
+captures/
+local.properties
+*.iml
+*.apk
+.DS_Store
+# Your own ClearKey keys, see the README.
+local-clearkey.json

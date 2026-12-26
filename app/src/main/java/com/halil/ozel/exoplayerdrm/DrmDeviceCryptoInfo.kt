@@ -6,11 +6,8 @@ import androidx.media3.common.C
 import java.util.UUID
 
 /**
- * Reads scheme UUID plus Widevine/ClearKey [MediaDrm] properties that this device actually
- * advertises. Missing properties are reported as `n/a` — they are optional vendor strings,
- * not something this sample invents.
- *
- * PlayReady is listed as unsupported on phones; this method does not open a PlayReady CDM.
+ * Reads the Widevine and ClearKey properties of this device. A vendor may leave some of them out,
+ * and those are shown as `n/a`.
  */
 object DrmDeviceCryptoInfo {
 
@@ -25,6 +22,7 @@ object DrmDeviceCryptoInfo {
     fun summarize(): String {
         return buildString {
             appendLine(summarizeScheme(C.WIDEVINE_UUID))
+            appendLine()
             append(summarizeScheme(C.CLEARKEY_UUID))
         }
     }
@@ -34,21 +32,21 @@ object DrmDeviceCryptoInfo {
         val supported = try {
             MediaDrm.isCryptoSchemeSupported(uuid)
         } catch (error: Throwable) {
-            return "$name $uuid: scheme query failed (${error.javaClass.simpleName})"
+            return "$name: scheme query failed (${error.javaClass.simpleName})"
         }
         if (!supported) {
-            return "$name $uuid: CDM not present on this device"
+            return "$name: not on this device"
         }
         val mediaDrm = try {
             MediaDrm(uuid)
         } catch (_: UnsupportedSchemeException) {
-            return "$name $uuid: MediaDrm open failed"
+            return "$name: MediaDrm open failed"
         }
         try {
-            val properties = QUERY_PROPERTIES.joinToString(", ") { key ->
-                "$key=${readProperty(mediaDrm, key)}"
+            val properties = QUERY_PROPERTIES.joinToString("\n") { key ->
+                "$key: ${readProperty(mediaDrm, key)}"
             }
-            return "$name $uuid: $properties"
+            return "$name\n$uuid\n$properties"
         } finally {
             @Suppress("DEPRECATION")
             mediaDrm.release()

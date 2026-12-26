@@ -1,11 +1,23 @@
 package com.halil.ozel.exoplayerdrm
 
+import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.annotation.ColorRes
 import androidx.annotation.OptIn
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -20,19 +32,34 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private var player: ExoPlayer? = null
+    private var playbackPosition = 0L
+    private var playWhenReady = true
     private val sessionLogLines = ArrayDeque<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The app is always dark, so the icons of the system bars are always light.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.updatePadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+        updateLayout(resources.configuration)
         binding.cryptoInfo.text = try {
             DrmDeviceCryptoInfo.summarize()
         } catch (error: Throwable) {
             getString(R.string.crypto_info_unavailable, error.javaClass.simpleName)
         }
-        binding.streamGroup.setOnCheckedChangeListener { _, _ -> startPlayback() }
-        binding.forceDefaultLicense.setOnCheckedChangeListener { _, _ -> startPlayback() }
+        binding.streamGroup.setOnCheckedChangeListener { _, _ -> startFromBeginning() }
+        binding.forceDefaultLicense.setOnCheckedChangeListener { _, _ -> startFromBeginning() }
     }
 
     override fun onStart() {
@@ -42,7 +69,35 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        player?.let {
+            playbackPosition = it.currentPosition
+            playWhenReady = it.playWhenReady
+        }
         releasePlayer()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        updateLayout(newConfig)
+    }
+
+    /** The video fills the screen when the phone is turned. */
+    private fun updateLayout(configuration: Configuration) {
+        val fullScreen = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        binding.controls.isVisible = !fullScreen
+        binding.playerView.updateLayoutParams {
+            height = if (fullScreen) MATCH_PARENT else (PLAYER_HEIGHT_DP * resources.displayMetrics.density).toInt()
+        }
+        WindowCompat.getInsetsController(window, binding.root).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (fullScreen) hide(WindowInsetsCompat.Type.systemBars()) else show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    private fun startFromBeginning() {
+        playbackPosition = 0
+        playWhenReady = true
+        startPlayback()
     }
 
     private fun startPlayback() {
@@ -60,13 +115,12 @@ class MainActivity : AppCompatActivity() {
     @OptIn(UnstableApi::class)
     private fun playGoogleWidevineTest(useSessionManager: Boolean) {
         if (!ensureWidevineCdm()) return
-        val headers = customLicenseHeaders()
+        // The headers of gradle.properties are for your own license server. Google's doesn't get them.
         val forceDefault = forceDefaultLicenseUri()
         if (useSessionManager) {
             val mediaItem = DrmMediaItems.clearDash(DemoStreams.WIDEVINE_DASH_CENC_H264)
             val drmSessionManager = DrmSessionManagers.widevine(
                 licenseUri = DemoStreams.WIDEVINE_UAT_LICENSE_URI,
-                licenseRequestHeaders = headers,
                 forceDefaultLicenseUri = forceDefault
             )
             player = playerWithDrmManager(drmSessionManager).also { exoPlayer ->
@@ -75,13 +129,12 @@ class MainActivity : AppCompatActivity() {
             showState(
                 R.string.state_widevine_test,
                 R.color.statusWidevineTest,
-                statusWithForceFlag(getString(R.string.status_playing_widevine_manager))
+                getString(R.string.status_playing_widevine_manager)
             )
         } else {
             val mediaItem = DrmMediaItems.widevineDash(
                 manifestUri = DemoStreams.WIDEVINE_DASH_CENC_H264,
                 licenseUri = DemoStreams.WIDEVINE_UAT_LICENSE_URI,
-                licenseRequestHeaders = headers,
                 forceDefaultLicenseUri = forceDefault
             )
             player = ExoPlayer.Builder(this).build().also { exoPlayer ->
@@ -90,7 +143,7 @@ class MainActivity : AppCompatActivity() {
             showState(
                 R.string.state_widevine_test,
                 R.color.statusWidevineTest,
-                statusWithForceFlag(getString(R.string.status_playing_widevine))
+                getString(R.string.status_playing_widevine)
             )
         }
     }
@@ -120,7 +173,7 @@ class MainActivity : AppCompatActivity() {
         showState(
             R.string.state_custom_widevine,
             R.color.statusCustom,
-            statusWithForceFlag(getString(R.string.status_playing_custom_widevine, licenseUri))
+            getString(R.string.status_playing_custom_widevine, licenseUri)
         )
     }
 
@@ -179,7 +232,7 @@ class MainActivity : AppCompatActivity() {
         showState(
             R.string.state_clearkey,
             R.color.statusCustom,
-            statusWithForceFlag(getString(R.string.status_playing_clearkey, licenseUri))
+            getString(R.string.status_playing_clearkey, licenseUri)
         )
     }
 
@@ -196,7 +249,7 @@ class MainActivity : AppCompatActivity() {
     private fun attachPlayer(exoPlayer: ExoPlayer, mediaItem: MediaItem) {
         binding.playerView.player = exoPlayer
         val drmLogger = DrmSessionLifecycleLogger { message ->
-            binding.drmSessionLog.post { appendSessionLog(message) }
+            if (player === exoPlayer) appendSessionLog(message)
         }
         exoPlayer.addAnalyticsListener(DrmSessionAnalyticsForwarder(drmLogger))
         exoPlayer.addAnalyticsListener(EventLogger(TAG))
@@ -214,8 +267,8 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         })
-        exoPlayer.setMediaItem(mediaItem)
-        exoPlayer.playWhenReady = true
+        exoPlayer.setMediaItem(mediaItem, playbackPosition)
+        exoPlayer.playWhenReady = playWhenReady
         exoPlayer.prepare()
     }
 
@@ -252,11 +305,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun forceDefaultLicenseUri(): Boolean = binding.forceDefaultLicense.isChecked
 
-    private fun statusWithForceFlag(base: String): String {
-        if (!forceDefaultLicenseUri()) return base
-        return base + getString(R.string.status_force_license_suffix)
-    }
-
     private fun resetSessionLog() {
         sessionLogLines.clear()
         binding.drmSessionLog.setText(R.string.drm_session_log_empty)
@@ -272,6 +320,7 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val TAG = "ExoPlayerDrm"
+        const val PLAYER_HEIGHT_DP = 240
         const val MAX_SESSION_LOG_LINES = 8
     }
 }

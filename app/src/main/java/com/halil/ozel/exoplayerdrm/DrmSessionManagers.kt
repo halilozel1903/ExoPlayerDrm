@@ -16,7 +16,7 @@ import java.util.UUID
  * Explicit [DefaultDrmSessionManager] construction for apps that need a custom
  * [androidx.media3.exoplayer.drm.MediaDrmCallback] (headers, provisioning, etc.).
  *
- * Most apps should prefer [MediaItem.DrmConfiguration] instead; ExoPlayer already
+ * Most apps should prefer [androidx.media3.common.MediaItem.DrmConfiguration] instead; ExoPlayer already
  * builds a DefaultDrmSessionManager from that config.
  */
 object DrmSessionManagers {
@@ -36,7 +36,7 @@ object DrmSessionManagers {
         licenseRequestHeaders.forEach { (name, value) ->
             callback.setKeyRequestProperty(name, value)
         }
-        // forceDefaultLicenseUri is an HttpMediaDrmCallback flag in Media3 1.11.1
+        // forceDefaultLicenseUri is an HttpMediaDrmCallback flag
         // (DefaultDrmSessionManager.Builder does not expose the same setter).
         return DefaultDrmSessionManager.Builder()
             .setUuidAndExoMediaDrmProvider(schemeUuid, FrameworkMediaDrm.DEFAULT_PROVIDER)
